@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sahar — Rule-Based Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="page-bg">
+    <div class="bg-glow bg-glow--1"></div>
+    <div class="bg-glow bg-glow--2"></div>
+  </div>
+
+  <div class="wrapper">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar__brand">
+        <div class="brand-avatar">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2a2 2 0 012 2c0 .74-.4 1.38-1 1.72V7h3a3 3 0 013 3v1h1a1 1 0 010 2h-1v1a3 3 0 01-3 3H9a3 3 0 01-3-3v-1H5a1 1 0 010-2h1v-1a3 3 0 013-3h3V5.72A2 2 0 0112 2zm-3 8a1 1 0 000 2h1a1 1 0 000-2H9zm5 0a1 1 0 000 2h1a1 1 0 000-2h-1z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Sahar</span>
+          <span class="brand-tag">Rule-Based AI</span>
+        </div>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>online</span>
+        </div>
+      </div>
+
+      <div class="sidebar__section-label">Quick Intents</div>
+      <div class="sidebar__chips" id="intent-chips">
+        <button class="chip" data-msg="Hello!">👋 Hello!</button>
+        <button class="chip" data-msg="What can you do?">⚡ Capabilities</button>
+        <button class="chip" data-msg="Who are you?">🤖 About Sahar</button>
+        <button class="chip" data-msg="Tell me a joke">😄 Tell a joke</button>
+        <button class="chip" data-msg="What is Python?">🐍 Python</button>
+        <button class="chip" data-msg="What is machine learning?">🧠 Machine Learning</button>
+        <button class="chip" data-msg="What is Docker?">🐳 Docker</button>
+        <button class="chip" data-msg="What is an API?">🔌 APIs</button>
+        <button class="chip" data-msg="What is Git?">🌿 Git</button>
+        <button class="chip" data-msg="How do I learn coding?">📚 Learn Coding</button>
+        <button class="chip" data-msg="What is cloud computing?">☁️ Cloud</button>
+        <button class="chip" data-msg="Goodbye">👋 Goodbye</button>
+      </div>
+
+      <div class="sidebar__section-label" style="margin-top: auto;">Session</div>
+      <div class="sidebar__stats">
+        <div class="stat-card">
+          <span class="stat-value" id="stat-messages">0</span>
+          <span class="stat-label">Messages</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="stat-intents">—</span>
+          <span class="stat-label">Last Intent</span>
+        </div>
+      </div>
+
+      <button class="clear-btn" id="clear-btn">Clear Conversation</button>
+    </aside>
+
+    <!-- Main Chat -->
+    <main class="chat-panel">
+
+      <div class="chat-topbar">
+        <div class="topbar-left">
+          <div class="topbar-avatar">S</div>
+          <div>
+            <div class="topbar-title">Sahar</div>
+            <div class="topbar-subtitle">Pattern matching · Intent detection · Knowledge base</div>
+          </div>
+        </div>
+        <button class="history-toggle-btn" id="history-toggle-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13 3a9 9 0 10-9 9H1l3.89 3.89.07.14L9 12H6A7 7 0 1113 5v-2z"/>
+          </svg>
+          History
+        </button>
+      </div>
+
+      <div class="messages" id="messages"></div>
+
+      <div class="log-bar">
+        <span class="log-dot"></span>
+        <span id="log-text">System ready — awaiting input</span>
+      </div>
+
+      <div class="input-area">
+        <textarea
+          id="user-input"
+          rows="1"
+          placeholder="Message Sahar…"
+          autocomplete="off"
+          spellcheck="false"
+        ></textarea>
+        <button class="send-btn" id="send-btn" aria-label="Send message">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+      </div>
+
+    </main>
+
+    <!-- History Panel -->
+    <aside class="history-panel" id="history-panel">
+      <div class="history-panel__header">
+        <span>Conversation Log</span>
+        <button class="history-close-btn" id="history-close-btn">✕</button>
+      </div>
+      <div class="history-list" id="history-list">
+        <p class="history-empty">No messages yet.</p>
+      </div>
+    </aside>
+
+  </div>
+
+  <script src="bot.js"></script>
+</body>
+</html>

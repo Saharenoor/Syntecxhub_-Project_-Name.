@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruby — Sentiment Analysis Tool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="page-bg">
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+    <div class="bg-orb bg-orb--3"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <div class="app-wrapper">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+
+      <div class="sidebar__brand">
+        <div class="brand-gem">
+          <svg viewBox="0 0 32 32" fill="none">
+            <polygon points="16,2 30,10 30,22 16,30 2,22 2,10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <polygon points="16,2 24,10 16,18 8,10" fill="currentColor" opacity="0.6"/>
+            <polygon points="16,18 24,10 30,22 16,30" fill="currentColor" opacity="0.4"/>
+            <polygon points="16,18 8,10 2,22 16,30" fill="currentColor" opacity="0.3"/>
+          </svg>
+        </div>
+        <div class="brand-info">
+          <h1 class="brand-name">Ruby</h1>
+          <span class="brand-sub">Sentiment Analysis</span>
+        </div>
+      </div>
+
+      <div class="sidebar__model-badge">
+        <span class="model-dot"></span>
+        <span class="model-label">Naive Bayes · TF-IDF</span>
+      </div>
+
+      <!-- Dataset loader -->
+      <div class="sidebar__section">
+        <div class="section-label">Dataset</div>
+        <div class="dataset-selector">
+          <button class="dataset-btn active" data-set="tweets" onclick="loadDataset('tweets', this)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23 3a10.9 10.9 0 01-3.14 1.53A4.48 4.48 0 0022.43.36a9 9 0 01-2.88 1.1A4.52 4.52 0 0016.11 0c-2.5 0-4.52 2-4.52 4.52 0 .35.04.7.11 1.03C7.69 5.38 4.07 3.6 1.64.9A4.52 4.52 0 001 3.16a4.52 4.52 0 002 3.76 4.49 4.49 0 01-2.05-.56v.06c0 2.19 1.56 4.01 3.63 4.42a4.55 4.55 0 01-2.04.08 4.53 4.53 0 004.22 3.14A9.07 9.07 0 010 15.54a12.8 12.8 0 006.92 2.02c8.3 0 12.85-6.88 12.85-12.85 0-.2 0-.39-.01-.58A9.17 9.17 0 0023 3z"/></svg>
+            Tweets
+          </button>
+          <button class="dataset-btn" data-set="reviews" onclick="loadDataset('reviews', this)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            Reviews
+          </button>
+          <button class="dataset-btn" data-set="mixed" onclick="loadDataset('mixed', this)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zm0 16H5V9h14v11z"/></svg>
+            Mixed
+          </button>
+        </div>
+      </div>
+
+      <!-- Model selector -->
+      <div class="sidebar__section">
+        <div class="section-label">Classifier</div>
+        <div class="model-options">
+          <label class="radio-option">
+            <input type="radio" name="model" value="naivebayes" checked onchange="switchModel(this.value)" />
+            <span class="radio-custom"></span>
+            <span>Naive Bayes</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="model" value="logistic" onchange="switchModel(this.value)" />
+            <span class="radio-custom"></span>
+            <span>Logistic Regression</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Vectorizer -->
+      <div class="sidebar__section">
+        <div class="section-label">Vectorizer</div>
+        <div class="model-options">
+          <label class="radio-option">
+            <input type="radio" name="vectorizer" value="tfidf" checked onchange="switchVectorizer(this.value)" />
+            <span class="radio-custom"></span>
+            <span>TF-IDF</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="vectorizer" value="count" onchange="switchVectorizer(this.value)" />
+            <span class="radio-custom"></span>
+            <span>CountVectorizer</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Training stats -->
+      <div class="sidebar__section" style="margin-top: auto;">
+        <div class="section-label">Model Performance</div>
+        <div class="perf-grid">
+          <div class="perf-card">
+            <span class="perf-val" id="stat-accuracy">—</span>
+            <span class="perf-lbl">Accuracy</span>
+          </div>
+          <div class="perf-card">
+            <span class="perf-val" id="stat-f1">—</span>
+            <span class="perf-lbl">F1 Score</span>
+          </div>
+          <div class="perf-card">
+            <span class="perf-val" id="stat-samples">—</span>
+            <span class="perf-lbl">Samples</span>
+          </div>
+          <div class="perf-card">
+            <span class="perf-val" id="stat-vocab">—</span>
+            <span class="perf-lbl">Vocab Size</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="train-btn" id="train-btn" onclick="trainModel()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Train Model
+      </button>
+
+    </aside>
+
+    <!-- ── MAIN PANEL ── -->
+    <main class="main-panel">
+
+      <div class="main-topbar">
+        <div class="topbar-left">
+          <div class="topbar-gem">◆</div>
+          <div>
+            <div class="topbar-title">Ruby Sentiment Engine</div>
+            <div class="topbar-sub">Natural Language Processing · Real-time Prediction</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="pipeline-steps">
+            <span class="pipeline-step" id="step-load">Load</span>
+            <span class="pipeline-arrow">›</span>
+            <span class="pipeline-step" id="step-preprocess">Preprocess</span>
+            <span class="pipeline-arrow">›</span>
+            <span class="pipeline-step" id="step-vectorize">Vectorize</span>
+            <span class="pipeline-arrow">›</span>
+            <span class="pipeline-step" id="step-train">Train</span>
+            <span class="pipeline-arrow">›</span>
+            <span class="pipeline-step" id="step-predict">Predict</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab bar -->
+      <div class="tab-bar">
+        <button class="tab active" data-tab="analyze" onclick="switchTab('analyze', this)">Analyze</button>
+        <button class="tab" data-tab="dataset" onclick="switchTab('dataset', this)">Dataset</button>
+        <button class="tab" data-tab="training" onclick="switchTab('training', this)">Training Log</button>
+        <button class="tab" data-tab="history" onclick="switchTab('history', this)">History</button>
+      </div>
+
+      <!-- TAB: Analyze -->
+      <div class="tab-content active" id="tab-analyze">
+        <div class="analyze-layout">
+
+          <!-- Input section -->
+          <div class="analyze-input-area">
+            <div class="input-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h12v-2H3v2zm0-5h12v-2H3v2zm0-7v2h12V6H3zm14 9.67L21.5 12 17 8.33v3.17H9v2h8v3.17z"/></svg>
+              Input Text
+            </div>
+            <textarea
+              id="analyze-input"
+              placeholder="Paste a tweet, review, or any text to analyze its sentiment…
+e.g. 'This product is absolutely amazing! Best purchase ever.'"
+              spellcheck="false"
+            ></textarea>
+            <div class="input-actions">
+              <div class="sample-pills">
+                <span class="pill-label">Samples:</span>
+                <button class="sample-pill positive" onclick="setSample('pos')">Positive</button>
+                <button class="sample-pill negative" onclick="setSample('neg')">Negative</button>
+                <button class="sample-pill neutral" onclick="setSample('neu')">Neutral</button>
+              </div>
+              <button class="analyze-btn" id="analyze-btn" onclick="analyzeText()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                Analyze
+              </button>
+            </div>
+          </div>
+
+          <!-- Result section -->
+          <div class="result-area" id="result-area">
+            <div class="result-placeholder" id="result-placeholder">
+              <div class="placeholder-gem">◆</div>
+              <p>Train the model, then type or paste text above to analyze its sentiment.</p>
+            </div>
+
+            <div class="result-card" id="result-card" style="display:none;">
+              <div class="result-sentiment-row">
+                <div class="sentiment-badge" id="sentiment-badge">—</div>
+                <div class="result-confidence">
+                  <span class="conf-label">Confidence</span>
+                  <span class="conf-value" id="conf-value">—</span>
+                </div>
+              </div>
+
+              <div class="result-bars">
+                <div class="bar-row">
+                  <span class="bar-lbl positive-text">Positive</span>
+                  <div class="bar-track">
+                    <div class="bar-fill positive-fill" id="bar-positive" style="width:0%"></div>
+                  </div>
+                  <span class="bar-pct" id="pct-positive">0%</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-lbl neutral-text">Neutral</span>
+                  <div class="bar-track">
+                    <div class="bar-fill neutral-fill" id="bar-neutral" style="width:0%"></div>
+                  </div>
+                  <span class="bar-pct" id="pct-neutral">0%</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-lbl negative-text">Negative</span>
+                  <div class="bar-track">
+                    <div class="bar-fill negative-fill" id="bar-negative" style="width:0%"></div>
+                  </div>
+                  <span class="bar-pct" id="pct-negative">0%</span>
+                </div>
+              </div>
+
+              <div class="result-tokens">
+                <div class="tokens-label">Key tokens detected</div>
+                <div class="tokens-list" id="tokens-list"></div>
+              </div>
+
+              <div class="result-meta" id="result-meta"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TAB: Dataset -->
+      <div class="tab-content" id="tab-dataset">
+        <div class="dataset-info-bar" id="dataset-info-bar">
+          <span id="ds-name">No dataset loaded</span>
+          <span id="ds-count"></span>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table" id="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Text</th>
+                <th>Label</th>
+                <th>Tokens</th>
+              </tr>
+            </thead>
+            <tbody id="data-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: Training Log -->
+      <div class="tab-content" id="tab-training">
+        <div class="log-terminal" id="log-terminal">
+          <div class="terminal-line dim">[Ruby] Awaiting training command…</div>
+        </div>
+      </div>
+
+      <!-- TAB: History -->
+      <div class="tab-content" id="tab-history">
+        <div class="history-toolbar">
+          <span class="history-count" id="history-count">0 analyses</span>
+          <button class="clear-history-btn" onclick="clearHistory()">Clear</button>
+        </div>
+        <div class="history-list" id="history-list">
+          <div class="history-empty">No analyses yet. Train the model and start analyzing text.</div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="ruby.js"></script>
+</body>
+</html>
