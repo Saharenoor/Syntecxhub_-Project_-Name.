@@ -1,0 +1,11 @@
+# Face Embeddings Database
+# Format: name|embedding_json|embedding_json|...
+# Total people: 0
+
+# Each line = one person.
+# Pipe-separated: first field is the name, every subsequent field is a
+# JSON array of 128 floats (face_recognition encoding).
+# Multiple encodings per person improve accuracy.
+#
+# Example (do NOT edit manually – use register_faces.py):
+# Alice|[0.123, -0.456, 0.789, ...]|[0.124, -0.455, 0.791, ...]
